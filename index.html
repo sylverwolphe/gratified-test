@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Diamond Layout Demo</title>
+  <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+  <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+    
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      min-height: 100vh;
+      padding: 20px;
+    }
+  </style>
+</head>
+<body>
+  <div id="root"></div>
+
+  <script type="text/babel">
+    const { useState } = React;
+
+    function DiamondLayoutDemo() {
+      const [layoutMode, setLayoutMode] = useState('edge'); // 'edge' or 'corner'
+      
+      const tiles = [
+        { id: 1, title: 'Coffee', icon: '☕', description: 'Fresh brewed daily', color: '#8B4513' },
+        { id: 2, title: 'Art', icon: '🎨', description: 'Gallery space', color: '#FF6B6B' },
+        { id: 3, title: 'Music', icon: '🎵', description: 'Live sessions', color: '#4ECDC4' },
+        { id: 4, title: 'Books', icon: '📚', description: 'Cozy reading nook', color: '#95E1D3' },
+        { id: 5, title: 'Pastries', icon: '🥐', description: 'Baked fresh', color: '#F38181' },
+        { id: 6, title: 'Events', icon: '✨', description: 'Community hub', color: '#AA96DA' },
+      ];
+
+      return (
+        <div style={{ maxWidth: '1200px', margin: '0 auto' }}>
+          {/* Header */}
+          <div style={{ 
+            textAlign: 'center', 
+            marginBottom: '40px',
+            color: 'white'
+          }}>
+            <h1 style={{ fontSize: '48px', marginBottom: '10px' }}>Diamond Layout Explorer</h1>
+            <p style={{ fontSize: '18px', opacity: 0.9 }}>Toggle between layout modes to see the difference</p>
+          </div>
+
+          {/* Toggle Controls */}
+          <div style={{
+            background: 'rgba(255, 255, 255, 0.1)',
+            backdropFilter: 'blur(10px)',
+            borderRadius: '16px',
+            padding: '20px',
+            marginBottom: '40px',
+            display: 'flex',
+            justifyContent: 'center',
+            gap: '20px'
+          }}>
+            <button
+              onClick={() => setLayoutMode('edge')}
+              style={{
+                padding: '12px 30px',
+                fontSize: '16px',
+                border: 'none',
+                borderRadius: '8px',
+                cursor: 'pointer',
+                background: layoutMode === 'edge' ? 'white' : 'rgba(255, 255, 255, 0.2)',
+                color: layoutMode === 'edge' ? '#667eea' : 'white',
+                fontWeight: '600',
+                transition: 'all 0.3s ease',
+                transform: layoutMode === 'edge' ? 'scale(1.05)' : 'scale(1)'
+              }}
+            >
+              Edge-to-Edge (2 Rows)
+            </button>
+            <button
+              onClick={() => setLayoutMode('corner')}
+              style={{
+                padding: '12px 30px',
+                fontSize: '16px',
+                border: 'none',
+                borderRadius: '8px',
+                cursor: 'pointer',
+                background: layoutMode === 'corner' ? 'white' : 'rgba(255, 255, 255, 0.2)',
+                color: layoutMode === 'corner' ? '#667eea' : 'white',
+                fontWeight: '600',
+                transition: 'all 0.3s ease',
+                transform: layoutMode === 'corner' ? 'scale(1.05)' : 'scale(1)'
+              }}
+            >
+              Corner-to-Corner (1 Row)
+            </button>
+          </div>
+
+          {/* Description */}
+          <div style={{
+            background: 'rgba(255, 255, 255, 0.95)',
+            borderRadius: '12px',
+            padding: '20px',
+            marginBottom: '40px',
+            color: '#333'
+          }}>
+            <h3 style={{ marginBottom: '10px', color: '#667eea' }}>
+              {layoutMode === 'edge' ? 'Edge-to-Edge Mode' : 'Corner-to-Corner Mode'}
+            </h3>
+            <p>
+              {layoutMode === 'edge' 
+                ? 'Diamonds stack in a brick-like pattern with edges touching. This creates a denser, more traditional grid feel with offset rows.'
+                : 'Diamonds align corner-to-corner in a single flowing row. This creates an elegant, linear progression perfect for scrolling experiences.'}
+            </p>
+          </div>
+
+          {/* Diamond Grid */}
+          <DiamondGrid tiles={tiles} layoutMode={layoutMode} />
+        </div>
+      );
+    }
+
+    function DiamondGrid({ tiles, layoutMode }) {
+      const diamondSize = 200;
+      
+      const edgeStyle = {
+        display: 'grid',
+        gridTemplateColumns: `repeat(3, ${diamondSize}px)`,
+        gap: '20px',
+        justifyContent: 'center',
+        position: 'relative'
+      };
+
+      const cornerStyle = {
+        display: 'flex',
+        flexWrap: 'wrap',
+        justifyContent: 'center',
+        gap: `${diamondSize * 0.3}px`,
+        padding: '40px 0'
+      };
+
+      return (
+        <div style={layoutMode === 'edge' ? edgeStyle : cornerStyle}>
+          {tiles.map((tile, index) => (
+            <DiamondTile 
+              key={tile.id} 
+              tile={tile} 
+              size={diamondSize}
+              layoutMode={layoutMode}
+              index={index}
+            />
+          ))}
+        </div>
+      );
+    }
+
+    function DiamondTile({ tile, size, layoutMode, index }) {
+      const [isHovered, setIsHovered] = useState(false);
+      
+      // For edge-to-edge mode, offset every other tile
+      const edgeOffset = layoutMode === 'edge' && index % 2 === 1 
+        ? { marginTop: `${size * 0.5}px` } 
+        : {};
+
+      return (
+        <div
+          onMouseEnter={() => setIsHovered(true)}
+          onMouseLeave={() => setIsHovered(false)}
+          style={{
+            width: `${size}px`,
+            height: `${size}px`,
+            transform: 'rotate(45deg)',
+            background: tile.color,
+            position: 'relative',
+            cursor: 'pointer',
+            transition: 'all 0.4s ease',
+            boxShadow: isHovered 
+              ? '0 20px 40px rgba(0,0,0,0.3)' 
+              : '0 10px 20px rgba(0,0,0,0.2)',
+            ...edgeOffset,
+            overflow: 'hidden',
+            ...(isHovered && {
+              transform: 'rotate(45deg) scale(1.1)',
+              zIndex: 10
+            })
+          }}
+        >
+          {/* Inner content (counter-rotated) */}
+          <div style={{
+            position: 'absolute',
+            top: '50%',
+            left: '50%',
+            transform: 'translate(-50%, -50%) rotate(-45deg)',
+            width: '70%',
+            textAlign: 'center',
+            color: 'white',
+            transition: 'all 0.3s ease'
+          }}>
+            <div style={{ 
+              fontSize: '48px',
+              marginBottom: '10px',
+              transition: 'transform 0.3s ease',
+              transform: isHovered ? 'scale(1.2)' : 'scale(1)'
+            }}>
+              {tile.icon}
+            </div>
+            <div style={{ 
+              fontSize: '20px', 
+              fontWeight: '700',
+              marginBottom: '5px',
+              letterSpacing: '0.5px'
+            }}>
+              {tile.title}
+            </div>
+            <div style={{ 
+              fontSize: '12px',
+              opacity: isHovered ? 1 : 0.8,
+              fontWeight: '400'
+            }}>
+              {tile.description}
+            </div>
+          </div>
+
+          {/* Decorative corner accent */}
+          <div style={{
+            position: 'absolute',
+            top: 0,
+            left: 0,
+            width: '30px',
+            height: '30px',
+            background: 'rgba(255, 255, 255, 0.2)',
+            transform: 'rotate(-45deg)',
+            transformOrigin: 'top left'
+          }} />
+        </div>
+      );
+    }
+
+    ReactDOM.render(<DiamondLayoutDemo />, document.getElementById('root'));
+  </script>
+</body>
+</html>
